@@ -1,56 +1,46 @@
 function initMap() {
   // Center the map on the Bay Area
-  const bayArea = { lat: 37.7749, lng: -122.4194 };
+  const bayArea = [37.7749, -122.4194];
 
-  // Create the map
-  const map = new google.maps.Map(document.getElementById("map"), {
-    zoom: 9,
-    center: bayArea,
-  });
+  // Create the map with Leaflet + OpenStreetMap
+  const map = L.map("map").setView(bayArea, 9);
 
-  // Example shelter markers
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+
+  // Example shelter markers from the original ShelterLink project
   const shelters = [
     {
-      position: { lat: 37.7749, lng: -122.4194 },
+      position: [37.7749, -122.4194],
       title: "SF Animal Shelter",
       needs: "Food, blankets, volunteers",
     },
     {
-      position: { lat: 37.3382, lng: -121.8863 },
+      position: [37.3382, -121.8863],
       title: "San Jose Rescue Center",
       needs: "Adopters, cleaning supplies",
     },
     {
-      position: { lat: 37.8044, lng: -122.2711 },
+      position: [37.8044, -122.2711],
       title: "Oakland Animal Services",
       needs: "Donations, foster homes",
     },
   ];
 
-  // Loop through shelters and add markers
   shelters.forEach((shelter) => {
-    const marker = new google.maps.Marker({
-      position: shelter.position,
-      map: map,
-      title: shelter.title,
-    });
+    const safeTitle = shelter.title.replace(/'/g, "\\'");
+    const detailsUrl = `shelter.html?name=${encodeURIComponent(shelter.title)}`;
 
-    const infoWindow = new google.maps.InfoWindow({
-      content: `
+    L.marker(shelter.position)
+      .addTo(map)
+      .bindPopup(`
         <h3>${shelter.title}</h3>
         <p>Needs: ${shelter.needs}</p>
-        <button onclick="openVolunteerForm('${shelter.title}')">
-          Volunteer Here
-        </button>
-        <a href="shelter.html?name=${encodeURIComponent(shelter.title)}">
-          More Info
-  <      /a>
-      `,
-    });
-
-    marker.addListener("click", () => {
-      infoWindow.open(map, marker);
-    });
+        <button onclick="openVolunteerForm('${safeTitle}')">Volunteer Here</button>
+        <a href="${detailsUrl}">More Info</a>
+      `);
   });
 }
 
@@ -67,8 +57,8 @@ function openVolunteerForm(shelterName) {
     </form>
   `;
 
-  // Create a new window with the form
   const formWindow = window.open("", "Volunteer Form", "width=400,height=300");
   formWindow.document.write(formHtml);
 }
 
+initMap();
